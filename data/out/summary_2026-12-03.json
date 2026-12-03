@@ -1,0 +1,33 @@
+{
+  "run_date": "2026-12-03",
+  "state": "NJ",
+  "provider_count": 500,
+  "pct_stale": 68.0,
+  "providers_in_cms": 327,
+  "phones_compared": 309,
+  "phones_cms_differs": 187,
+  "pct_phone_cms_differs": 60.5,
+  "phone_confidence": {
+    "High": 45,
+    "Low": 327,
+    "Medium": 128
+  },
+  "tier_distribution": {
+    "1": 37,
+    "2": 10,
+    "3": 49,
+    "4": 78,
+    "5": 25,
+    "6": 132,
+    "7": 120,
+    "8": 49
+  },
+  "cms_dataset": {
+    "dataset_title": "National Downloadable File",
+    "dataset_id": "mj5m-pzi6",
+    "distribution_id": "46c0315d-129f-5d11-98a6-fffcfd8a2678",
+    "modified": "2026-10-30",
+    "released": "2026-11-12",
+    "issued": "2023-08-17"
+  }
+}

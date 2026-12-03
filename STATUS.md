@@ -1,16 +1,22 @@
 # Verified Outbound — Status
 
 _Last updated: 2026-12-03 (session 1)_
-_Last pipeline run: not yet_
+_Last pipeline run: 2026-12-03 — 500 NJ providers, 68.0% stale, CMS phone differs from NPPES for 60.5% (187/309)_
 
 ## Works
 - Step 0: environment verified. sf CLI 2.160.6 (agent commands incl. Agent Script authoring-bundle + programmatic preview are built in), org `scout-org` connected (API 68.0). Python 3.12.16 venv in `.venv/` (system python3 is 3.9.6, so python@3.12 was installed via Homebrew). DX project in `salesforce/`.
 
+- Step 1: `python -m pipeline.run --state NJ --limit 500 --out data/out/` pulls NPPES (NJ, NPI-1, Family + Internal Medicine), cross-checks CMS National Downloadable File (`mj5m-pzi6`, released 2026-11-12) by NPI, writes `leads.csv` + `verifications.csv` + `summary_<date>.json`. 29 pytest tests pass offline.
+
 ## Doesn't work yet
-- Steps 1–6 not started.
+- Steps 2–6 not started.
+
+## Known limits
+- NPPES sample is the first ≤1,200 results per taxonomy in NPPES's own order, filtered to NJ primary location — not random.
+- 173/500 NPIs are not in the CMS file (not Medicare-enrolled or different enrollment), so they can only get NPPES-only confidence.
 
 ## Blockers
 - None.
 
 ## Next step
-- Step 1: verification pipeline (`pipeline/`).
+- Step 2: Salesforce Lead fields, permission set, bulk upsert.

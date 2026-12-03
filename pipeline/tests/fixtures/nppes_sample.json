@@ -1,0 +1,19 @@
+{"result_count": 3, "results": [
+ {"number": "1000000001", "enumeration_type": "NPI-1",
+  "basic": {"first_name": "ANA", "last_name": "TESTER", "credential": "MD", "last_updated": "2026-06-01", "status": "A"},
+  "addresses": [
+   {"address_purpose": "MAILING", "address_1": "PO BOX 1", "city": "NEWARK", "state": "NJ", "postal_code": "07102", "telephone_number": "973-555-0000"},
+   {"address_purpose": "LOCATION", "address_1": "100 Main Street", "address_2": "Suite 2", "city": "Newark", "state": "NJ", "postal_code": "071021234", "telephone_number": "(973) 555-0100"}],
+  "taxonomies": [{"code": "207Q00000X", "desc": "Family Medicine", "primary": true}]},
+ {"number": "1000000002", "enumeration_type": "NPI-1",
+  "basic": {"first_name": "BEN", "last_name": "OLDRECORD", "credential": "DO", "last_updated": "2015-01-10", "status": "A"},
+  "addresses": [
+   {"address_purpose": "LOCATION", "address_1": "5 OAK AVENUE", "city": "TRENTON", "state": "NJ", "postal_code": "08608", "telephone_number": "609-555-0199"}],
+  "taxonomies": [{"code": "207RC0000X", "desc": "Internal Medicine, Cardiovascular Disease", "primary": true}, {"code": "207R00000X", "desc": "Internal Medicine", "primary": false}]},
+ {"number": "1000000003", "enumeration_type": "NPI-1",
+  "basic": {"first_name": "CAL", "last_name": "OUTOFSTATE", "last_updated": "2026-01-01", "status": "A"},
+  "addresses": [
+   {"address_purpose": "LOCATION", "address_1": "1 BAY RD", "city": "MIAMI", "state": "FL", "postal_code": "33101", "telephone_number": "305-555-0100"}],
+  "practiceLocations": [{"address_1": "9 ELM ST", "state": "NJ"}],
+  "taxonomies": [{"code": "207Q00000X", "desc": "Family Medicine", "primary": true}]}
+]}

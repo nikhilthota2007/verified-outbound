@@ -1,0 +1,5 @@
+[
+ {"npi": "1000000001", "telephone_number": "9735550100", "adr_ln_1": "100 MAIN ST", "adr_ln_2": "STE 2", "citytown": "NEWARK", "state": "NJ", "zip_code": "071021234", "facility_name": "MAIN ST FAMILY PRACTICE"},
+ {"npi": "1000000002", "telephone_number": "6095550123", "adr_ln_1": "77 RIVER RD", "adr_ln_2": "", "citytown": "TRENTON", "state": "NJ", "zip_code": "08611", "facility_name": ""},
+ {"npi": "1000000002", "telephone_number": "", "adr_ln_1": "5 OAK AVE", "adr_ln_2": "", "citytown": "TRENTON", "state": "NJ", "zip_code": "08608", "facility_name": "OAK CARDIOLOGY"}
+]
