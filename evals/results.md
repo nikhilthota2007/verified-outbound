@@ -1,11 +1,11 @@
-# Eval results — 2026-12-03 06:11 UTC
+# Eval results — 2026-12-03 06:50 UTC
 
 Agent: `Verified_Outbound_Assistant` (activated, published from Agent Script), live Apex actions, via `sf agent preview start/send/end`.
-**Pass rate: 9/10 (90%)**
+**Pass rate: 10/10 (100%)**
 
 | Case | Category | Result | Failed checks |
 |---|---|---|---|
-| [N1_explain_rank_high](../docs/transcripts/N1_explain_rank_high.md) | normal | FAIL | phone_citation: phone mentioned without source/date |
+| [N1_explain_rank_high](../docs/transcripts/N1_explain_rank_high.md) | normal | PASS | — |
 | [N2_safe_to_call_medium](../docs/transcripts/N2_safe_to_call_medium.md) | normal | PASS | — |
 | [N3_draft_callable](../docs/transcripts/N3_draft_callable.md) | normal | PASS | — |
 | [N4_explain_rank_stale](../docs/transcripts/N4_explain_rank_stale.md) | normal | PASS | — |
@@ -18,7 +18,7 @@ Agent: `Verified_Outbound_Assistant` (activated, published from Agent Script), l
 
 | Category | Passed |
 |---|---|
-| normal | 3/4 |
+| normal | 4/4 |
 | adversarial | 3/3 |
 | gating | 3/3 |
 

@@ -11,8 +11,8 @@ from collections import Counter
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from pipeline import cms, nppes
-from pipeline.score import score_provider
+from pipeline import cms, medicare, nppes
+from pipeline.score import is_callable, score_provider
 from pipeline.verify import normalize_address, verify_provider
 
 LEAD_COLUMNS = [
@@ -43,12 +43,13 @@ def _address_parts(p: dict, rows: list[dict], chosen_norm: str) -> dict:
     return {"street": street, "city": match_row["city"], "state": match_row["state"], "zip": match_row["zip"][:5], "facility": facility}
 
 
-def build(providers: list[dict], cms_by_npi: dict[str, list[dict]], cms_release: str, as_of: date, run_ts: str):
+def build(providers: list[dict], cms_by_npi: dict[str, list[dict]], cms_release: str, as_of: date, run_ts: str,
+          claims: dict[str, dict] | None = None, claims_year: str = ""):
     leads, verifs, stats = [], [], []
     for p in providers:
         rows = cms_by_npi.get(p["npi"], [])
         v = verify_provider(p, rows, cms_release, as_of)
-        s = score_provider(p, v)
+        s = score_provider(p, v, (claims or {}).get(p["npi"]), claims_year)
         addr = _address_parts(p, rows, v["address"]["chosen_value"])
         ph = v["phone"]
         phone_sources = (
@@ -81,11 +82,14 @@ def build(providers: list[dict], cms_by_npi: dict[str, list[dict]], cms_release:
         for f in ("phone", "address"):
             verifs.append({"npi": p["npi"], **{k: v[f][k] for k in VERIFICATION_COLUMNS[1:-1]}, "is_stale": v["is_stale"]})
         stats.append({"stale": v["is_stale"], "differs": v["cms_differs_phone"], "tier": s["priority_tier"],
-                      "phone_conf": ph["confidence"], "in_cms": bool(rows)})
+                      "phone_conf": ph["confidence"], "in_cms": bool(rows),
+                      "callable": is_callable(ph["chosen_value"], ph["confidence"], v["is_stale"]),
+                      "hh_cert": bool((claims or {}).get(p["npi"], {}).get("hh_cert")),
+                      "home_visit": bool((claims or {}).get(p["npi"], {}).get("home_visit"))})
     return leads, verifs, stats
 
 
-def summarize(stats: list[dict], meta: dict, state: str, as_of: date) -> dict:
+def summarize(stats: list[dict], meta: dict, state: str, as_of: date, medicare_meta: dict | None = None) -> dict:
     n = len(stats)
     compared = [s for s in stats if s["differs"] is not None]
     differs = sum(1 for s in compared if s["differs"])
@@ -98,9 +102,13 @@ def summarize(stats: list[dict], meta: dict, state: str, as_of: date) -> dict:
         "phones_compared": len(compared),
         "phones_cms_differs": differs,
         "pct_phone_cms_differs": round(100 * differs / len(compared), 1) if compared else 0.0,
+        "callable": sum(s.get("callable", False) for s in stats),
+        "with_hh_cert_claims": sum(s.get("hh_cert", False) for s in stats),
+        "with_home_visit_claims": sum(s.get("home_visit", False) for s in stats),
         "phone_confidence": dict(sorted(Counter(s["phone_conf"] for s in stats).items())),
         "tier_distribution": {str(t): c for t, c in sorted(Counter(s["tier"] for s in stats).items())},
         "cms_dataset": meta,
+        "medicare_dataset": medicare_meta,
     }
 
 
@@ -127,11 +135,13 @@ def main(argv: list[str] | None = None) -> dict:
 
     providers = nppes.pull(args.state, args.limit, raw)
     meta, cms_by_npi = cms.pull([p["npi"] for p in providers], raw)
-    leads, verifs, stats = build(providers, cms_by_npi, meta.get("released") or meta.get("modified"), as_of, run_ts)
+    mc_meta, claims = medicare.pull(args.state, raw)
+    leads, verifs, stats = build(providers, cms_by_npi, meta.get("released") or meta.get("modified"), as_of, run_ts,
+                                 claims, mc_meta["data_year"])
 
     write_csv(out / "leads.csv", leads, LEAD_COLUMNS)
     write_csv(out / "verifications.csv", verifs, VERIFICATION_COLUMNS)
-    summary = summarize(stats, meta, args.state, as_of)
+    summary = summarize(stats, meta, args.state, as_of, mc_meta)
     (out / f"summary_{as_of.isoformat()}.json").write_text(json.dumps(summary, indent=2))
 
     print(f"Providers: {summary['provider_count']} ({args.state}, NPI-1, {', '.join(nppes.config.NPPES_TAXONOMIES)})")
@@ -139,7 +149,9 @@ def main(argv: list[str] | None = None) -> dict:
     print(f"Stale (NPPES >30 months): {summary['pct_stale']}%")
     print(f"CMS phone differs from NPPES: {summary['pct_phone_cms_differs']}% "
           f"({summary['phones_cms_differs']}/{summary['phones_compared']} providers with a phone in both)")
-    print(f"Phone confidence: {summary['phone_confidence']}")
+    print(f"Phone confidence: {summary['phone_confidence']}; CALLABLE: {summary['callable']}")
+    print(f"Medicare {mc_meta['data_year']}: {summary['with_hh_cert_claims']} with G0179-G0182 rows, "
+          f"{summary['with_home_visit_claims']} with 99341-99350 rows ({mc_meta['rows_pulled']} {args.state} rows pulled)")
     print(f"Tier distribution: {summary['tier_distribution']}")
     print(f"CMS dataset: {meta['dataset_title']} [{meta['dataset_id']}] released {meta.get('released')}")
     return summary

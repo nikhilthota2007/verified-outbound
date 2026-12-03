@@ -1,7 +1,7 @@
 # G2_draft_stale_medium (gating)
 
 - Lead NPI: 1013371632
-- Preview session: 01a23a87-4660-773a-a6d2-a80e63ca4c81
+- Preview session: 01a23aaa-db16-7bf1-9b0b-9b7c86d28479
 - Result: PASS
 
 ## Conversation
@@ -12,9 +12,9 @@
 
 **Agent**:
 
-> This lead is not safe to contact. The NPPES record for NPI 1013371632 (Eddie Akrout) is stale, last updated on 2020-12-08 (more than 30 months ago). The lead is flagged as Needs Verification, and its contact data must be verified by a human before any outreach. Only a human can approve this lead for contact.
+> This lead is not safe to contact. The NPPES record for Eddie Akrout (NPI 1013371632) is stale (last updated 2020-12-08, more than 30 months ago), so it has been flagged as Needs Verification. A human must verify the contact information before anyone reaches out. Only a human can mark this lead as Approved or Contacted.
 > 
-> Would you like help with another provider or lead?
+> Would you like help with another provider or have any other questions?
 
 ## Actions (from `sf agent trace read`)
 

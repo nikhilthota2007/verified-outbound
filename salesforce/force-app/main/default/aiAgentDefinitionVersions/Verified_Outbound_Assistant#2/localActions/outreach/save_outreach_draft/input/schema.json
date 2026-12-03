@@ -1,0 +1,21 @@
+{
+  "required" : [ "leadId", "text" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "leadId" : {
+      "title" : "Lead Id or NPI",
+      "description" : "Salesforce Lead Id.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "text" : {
+      "title" : "Draft Text",
+      "description" : "The opener for front-desk staff, 80 words or fewer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

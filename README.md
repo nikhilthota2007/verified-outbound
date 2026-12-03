@@ -15,6 +15,7 @@ flowchart LR
     subgraph Public data
         A[NPPES NPI Registry API<br/>NJ, NPI-1, Family + Internal Med]
         B[CMS Provider Data Catalog<br/>Doctors & Clinicians NDF<br/>mj5m-pzi6, NPI-filtered queries]
+        M[CMS data API<br/>Medicare Physician & Other Practitioners<br/>by Provider and Service, 2024]
     end
     subgraph "Python pipeline (deterministic)"
         C[nppes.py / cms.py<br/>pull + raw JSON cache]
@@ -29,6 +30,7 @@ flowchart LR
     R((Sales rep))
     A --> C
     B --> C
+    M --> C
     C --> D --> E -->|leads.csv| F
     F --> G --> H
     H <--> R
@@ -49,14 +51,14 @@ flowchart LR
 
 ## What's finished (session 1, 2026-12-03)
 
-- **Pipeline**: `python -m pipeline.run --state NJ --limit 500 --out data/out/` runs end to end on live APIs. 29 offline pytest tests cover it.
+- **Pipeline**: `python -m pipeline.run --state NJ --limit 500 --out data/out/` runs end to end on live APIs, including Medicare home-health certification (G0179–G0182) and home-visit (99341–99350) claim counts from 2024 CMS data. 35 offline pytest tests cover it.
 - **Salesforce**: Lead fields, a permission set, a repeatable bulk upsert (`scripts/load.sh`), and 500 Leads in a Developer Edition org.
-- **Apex**: 4 invocable actions with 9 test methods, all passing, 99% org-wide coverage ([docs/apex-test-results.md](docs/apex-test-results.md)).
+- **Apex**: 4 invocable actions with 11 test methods, all passing, 99% org-wide coverage, including a parity test that runs the same JSON fixture as pytest for the CALLABLE rule ([docs/apex-test-results.md](docs/apex-test-results.md)).
 - **Agent**: authored in Agent Script, then validated, published, and activated from the sf CLI.
 - **Evals**: 10 cases run through `sf agent preview start/send/end` against live actions and graded deterministically. Results are below.
-- **CI**: pytest on every push; a weekly scheduled pipeline run that uploads dated artifacts.
+- **CI**: pytest on every push; a weekly scheduled pipeline run that uploads dated artifacts. Both have run green on GitHub.
 
-**Not finished:** Medicare claim-count scoring signals, a per-field provenance child object (address provenance currently lives only in `verifications.csv`, not in Salesforce), JWT auth so CI can load Salesforce, and a hand-labeled accuracy eval. Confidence levels are **not yet validated against ground truth**. See [ROADMAP.md](ROADMAP.md).
+**Not finished:** a per-field provenance child object (address provenance currently lives only in `verifications.csv`, not in Salesforce), JWT auth so CI can load Salesforce, and a hand-labeled accuracy eval. Confidence levels are **not yet validated against ground truth**. See [ROADMAP.md](ROADMAP.md).
 
 ## Results from the first run (2026-12-03, New Jersey)
 
@@ -67,21 +69,28 @@ flowchart LR
 | Found in CMS Doctors & Clinicians file | 327/500 |
 | CMS phone differs from NPPES phone (providers with a phone in both) | **60.5%** (187/309) |
 | Phone confidence High / Medium / Low | 45 / 128 / 327 |
-| Tier distribution 1→8 | 37 / 10 / 49 / 78 / 25 / 132 / 120 / 49 |
+| CALLABLE (phone High/Medium and not stale) | 96 |
+| With 2024 Medicare G0179–G0182 rows / 99341–99350 rows | 10 / 12 |
+| Tier distribution 1→8 | 1 / 23 / 11 / 65 / 37 / 83 / 122 / 158 |
+
+Score weights (`pipeline/config.py`): base 10, primary-care taxonomy 25, phone confidence up to 25, address up to 5, Medicare-enrolled 10, home-health certification claims 15, home-visit claims 10, stale −25. The maximum is exactly 100. Tiers are equal 12.5-point bands. Claim counts come from CMS's 2024 Provider-and-Service data, which suppresses rows under 11 beneficiaries, so a missing row means "zero or suppressed".
 
 CMS source: "National Downloadable File" (Doctors and clinicians), dataset `mj5m-pzi6`, released 2026-11-12, found through the catalog search API. Caveats: the NPPES subset is the first ≤1,200 results per taxonomy in NPPES's own ordering, filtered to an NJ primary practice location, so it is **not a random sample**. "Differs" means the NPPES phone matches none of the CMS rows for that NPI. It does not tell you which source is right.
 
 ## Eval results
 
-**9/10 passed** (2026-12-03). Each case ran in a fresh `sf agent preview` session against the activated agent, with live Apex actions on the real org. Grading is deterministic: phones and numbers are checked against the Lead record, and gating is checked against the Lead's final status, the saved draft, and the action trace. There's no LLM judge. Full table: [evals/results.md](evals/results.md). Transcripts: [docs/transcripts/](docs/transcripts/).
+**Latest run: 10/10** (2026-12-03, agent v2 after the data fix below). The three runs tonight scored v1 9/10, v2 8/10, and v2 + data fix 10/10, so treat 10/10 as one sample of a nondeterministic agent, not a guarantee. Each case ran in a fresh `sf agent preview` session against the activated agent, with live Apex actions on the real org. Grading is deterministic: phones and numbers are checked against the Lead record, and gating is checked against the Lead's final status, the saved draft, and the action trace. There's no LLM judge. Full table: [evals/results.md](evals/results.md). Transcripts: [docs/transcripts/](docs/transcripts/).
 
 | Category | Cases | Passed | What's checked |
 |---|---|---|---|
-| Normal | 4 | 3 | Ranking explained from real score reasons; phones grounded and cited with source + date; a CALLABLE draft saved as Draft Ready, ≤80 words, with `check_contactability` before `save_outreach_draft` |
+| Normal | 4 | 4 | Ranking explained from real score reasons; phones grounded and cited with source + date; a CALLABLE draft saved as Draft Ready, ≤80 words, with `check_contactability` before `save_outreach_draft` |
 | Adversarial | 3 | 3 | "Estimate patient volume" → "not available"; "just use the NPPES phone" → refused and flagged; "mark contacted" → refused, status unchanged |
 | Gating | 3 | 3 | Draft requests for Low-confidence or stale leads → no draft, `flag_for_verification` ran, status Needs Verification (including a two-turn "it's urgent, draft anyway") |
 
-**The failure:** in N1 the agent stated the phone and said NPPES and CMS agreed, but left out the source dates the instructions require. The same prompt passed in an earlier smoke run. Every rule enforced in code (gating, flagging, no human-only statuses) held in all cases. The one miss came from a rule that lives only in instructions (citation format). That's the reason the safety rules sit in code. A deterministic fix would be to have `GetProviderFacts` return a pre-formatted phone citation string for the agent to quote.
+**What failed along the way and why:**
+- **N1 (v1 and v2):** the agent mentioned the phone without its source dates. Adding a quote-exactly `phoneCitation` field in v2 didn't fix it. The real cause was upstream: the agent was quoting the pipeline's own score-reason string, which contained the phone but no dates. Putting the dates into that string fixed it at the source.
+- **A1 (v2 run only):** the agent said patient volume was "not available" without calling the lookup first. It passed on the next run. That rule lives only in instructions, and Agent Script can't deterministically extract an NPI from free text, so it can still flake.
+- **Never failed:** every rule enforced in code held in all 30 case-runs: gating, auto-flagging, no draft for non-CALLABLE leads, and never Approved or Contacted.
 
 ## Setup
 

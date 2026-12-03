@@ -13,6 +13,13 @@ CMS_THEME = "Doctors and clinicians"
 CMS_BATCH = 100                # NPIs per IN-query
 CMS_PAGE_LIMIT = 500
 
+# Medicare Physician & Other Practitioners - by Provider and Service (data.cms.gov data API)
+CMS_DATA_JSON = "https://data.cms.gov/data.json"
+MEDICARE_DATASET_TITLE = "Medicare Physician & Other Practitioners - by Provider and Service"
+MEDICARE_PAGE_SIZE = 5000
+HH_CERT_CODES = ["G0179", "G0180", "G0181", "G0182"]          # home health recert/cert/care plan oversight
+HOME_VISIT_CODES = [str(c) for c in range(99341, 99351)]       # home or residence visits
+
 REQUEST_PAUSE_SEC = 0.5        # polite rate limit between API calls
 USER_AGENT = "verified-outbound/0.1 (public-data research pipeline)"
 
@@ -25,14 +32,17 @@ PRIMARY_CARE_CODES = {
     "207R00000X": "Internal Medicine",
 }
 
-# ---- Scoring weights (0-100 after clamping) ----
-SCORE_BASE = 20
-W_PRIMARY_CARE_GENERALIST = 30   # primary taxonomy is FM or IM generalist
-W_PRIMARY_CARE_SUBSPECIALTY = 10 # primary taxonomy is an FM/IM subspecialty
-W_PHONE_CONF = {"High": 30, "Medium": 15, "Low": 0}
-W_ADDRESS_CONF = {"High": 10, "Medium": 5, "Low": 0}
+# ---- Scoring weights ----
+# Max = 10+25+25+5+10+15+10 = 100, so no positive signal is lost to clamping (asserted in tests).
+SCORE_BASE = 10
+W_PRIMARY_CARE_GENERALIST = 25   # primary taxonomy is FM or IM generalist
+W_PRIMARY_CARE_SUBSPECIALTY = 8 # primary taxonomy is an FM/IM subspecialty
+W_PHONE_CONF = {"High": 25, "Medium": 12, "Low": 0}
+W_ADDRESS_CONF = {"High": 5, "Medium": 3, "Low": 0}
 W_MEDICARE_ENROLLED = 10         # NPI appears in CMS Doctors & Clinicians file
 W_STALE_PENALTY = -25
+W_HH_CERT = 15                   # any G0179-G0182 claims row in latest Medicare year
+W_HOME_VISITS = 10               # any 99341-99350 claims row in latest Medicare year
 
 # Tier = first band whose minimum score the lead meets; tier 1 = call first.
-TIER_MIN_SCORES = [85, 75, 65, 55, 45, 35, 25, 0]  # tiers 1..8
+TIER_MIN_SCORES = [88, 75, 63, 50, 38, 25, 13, 0]  # tiers 1..8: equal 12.5-point bands over 0-100

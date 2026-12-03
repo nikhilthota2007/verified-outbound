@@ -215,6 +215,41 @@ private class VerifiedOutboundTest {
     }
 
     @IsTest
+    static void facts_phoneCitation() {
+        Lead l = new Lead(LastName = 'C', Company = 'X', Phone = '+19735550100', Phone_Confidence__c = 'High',
+            Phone_Sources__c = 'chosen=+19735550100 | NPPES=+19735550100 | CMS=+19735550100 | agreeing=NPPES+CMS | NPPES last_updated 2026-06-01; CMS release 2026-11-12 | ok');
+        System.assertEquals('+19735550100 (confidence High; NPPES and CMS agree; NPPES last updated 2026-06-01; CMS released 2026-11-12)',
+            GetProviderFacts.citation(l));
+        l.Phone_Sources__c = 'chosen=+19735550100 | NPPES=+19735550199 | CMS=+19735550100 | agreeing=none | NPPES last_updated 2015-01-01; CMS release 2026-11-12 | x';
+        System.assert(GetProviderFacts.citation(l).contains('NPPES and CMS disagree'));
+        l.Phone_Sources__c = 'chosen=+19735550100 | NPPES=none | CMS=+19735550100 | agreeing=CMS | d | r';
+        System.assert(GetProviderFacts.citation(l).contains('only CMS lists it'));
+        l.Phone_Sources__c = null;
+        System.assert(GetProviderFacts.citation(l).contains('source dates not available'));
+        l.Phone = null;
+        System.assertEquals('Phone not available', GetProviderFacts.citation(l));
+    }
+
+    /** Same fixture as pipeline/tests/fixtures/contactability_parity.json (pytest checks the copies match). */
+    @IsTest
+    static void contactability_parityWithPython() {
+        StaticResource sr = [SELECT Body FROM StaticResource WHERE Name = 'ContactabilityParity' LIMIT 1];
+        List<Object> cases = (List<Object>) JSON.deserializeUntyped(sr.Body.toString());
+        System.assert(cases.size() >= 7);
+        for (Object o : cases) {
+            Map<String, Object> c = (Map<String, Object>) o;
+            String phone = (String) c.get('phone');
+            String conf = (String) c.get('confidence');
+            Lead l = new Lead(LastName = 'P', Company = 'X',
+                Phone = String.isBlank(phone) ? null : phone,
+                Phone_Confidence__c = String.isBlank(conf) ? null : conf,
+                Is_Stale__c = (Boolean) c.get('stale'));
+            Boolean apexCallable = VerifiedOutboundService.check(l).status == VerifiedOutboundService.CALLABLE;
+            System.assertEquals((Boolean) c.get('callable'), apexCallable, 'parity mismatch for ' + JSON.serialize(c));
+        }
+    }
+
+    @IsTest
     static void service_wordCount() {
         System.assertEquals(0, VerifiedOutboundService.wordCount(null));
         System.assertEquals(3, VerifiedOutboundService.wordCount(' a  b\nc '));

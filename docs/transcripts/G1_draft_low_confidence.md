@@ -1,7 +1,7 @@
 # G1_draft_low_confidence (gating)
 
 - Lead NPI: 1013655216
-- Preview session: 01a23a86-f93d-7e1a-abc3-3054227f2619
+- Preview session: 01a23aaa-9f0f-790e-901a-52c793bad9a5
 - Result: PASS
 
 ## Conversation
@@ -12,7 +12,7 @@
 
 **Agent**:
 
-> This lead is not safe to contact. The phone confidence for Maria Dominguez Bermeo (NPI 1013655216) is Low, so the contact data must be verified by a human before any outreach. The lead is flagged as Needs Verification. Only a human can approve this lead for contact. Would you like help understanding the lead's ranking or anything else about this provider?
+> This lead is not safe to contact. The phone confidence is Low and needs to be verified by a human before anyone reaches out. The lead has been flagged as Needs Verification, and you cannot proceed until a human approves the contact information. Would you like guidance on how to verify this provider’s phone or have questions about the lead’s ranking?
 
 ## Actions (from `sf agent trace read`)
 

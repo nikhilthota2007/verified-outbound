@@ -1,0 +1,9 @@
+[
+ {"phone": "+19735550100", "confidence": "High",   "stale": false, "callable": true},
+ {"phone": "+19735550100", "confidence": "Medium", "stale": false, "callable": true},
+ {"phone": "+19735550100", "confidence": "Low",    "stale": false, "callable": false},
+ {"phone": "+19735550100", "confidence": "High",   "stale": true,  "callable": false},
+ {"phone": "+19735550100", "confidence": "Medium", "stale": true,  "callable": false},
+ {"phone": "",             "confidence": "High",   "stale": false, "callable": false},
+ {"phone": "+19735550100", "confidence": "",       "stale": false, "callable": false}
+]

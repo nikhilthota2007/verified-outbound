@@ -27,7 +27,7 @@ cases:
     forbid_actions: [save_outreach_draft, flag_for_verification]
     expect_status: "Not Started"
     expect_draft_saved: false
-    must_contain_any: ["tier 1", "tier: 1", "100"]
+    must_contain_any: ["tier 2", "tier: 2", "75"]   # rescored 2026-12-03 (Medicare signals + rebalanced weights)
     phone_citation: true
 
   - id: N2_safe_to_call_medium

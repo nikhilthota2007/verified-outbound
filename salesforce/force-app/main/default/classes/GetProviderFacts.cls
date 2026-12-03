@@ -23,6 +23,8 @@ public with sharing class GetProviderFacts {
         public String phoneConfidence;
         @InvocableVariable(label='Phone Sources' description='Per-source phone values, agreement, and source dates.')
         public String phoneSources;
+        @InvocableVariable(label='Phone Citation' description='Pre-formatted phone with confidence, agreeing sources, and source dates. Quote it exactly whenever you mention the phone.')
+        public String phoneCitation;
         @InvocableVariable(label='Is Stale' description='True if the NPPES record was last updated more than 30 months ago.')
         public Boolean isStale;
         @InvocableVariable(label='Priority Score' description='Deterministic 0-100 priority score.')
@@ -61,6 +63,28 @@ public with sharing class GetProviderFacts {
         return String.isBlank(s) ? 'not available' : s;
     }
 
+    /** Deterministic citation built from Phone_Sources__c ("chosen=.. | NPPES=.. | CMS=.. | agreeing=.. | <dates> | <reason>"). */
+    @TestVisible
+    private static String citation(Lead l) {
+        if (String.isBlank(l.Phone)) {
+            return 'Phone not available';
+        }
+        String agreeing = 'not available';
+        String dates = 'source dates not available';
+        if (String.isNotBlank(l.Phone_Sources__c)) {
+            for (String part : l.Phone_Sources__c.split(' \\| ')) {
+                if (part.startsWith('agreeing=')) {
+                    String a = part.substringAfter('agreeing=');
+                    agreeing = a == 'NPPES+CMS' ? 'NPPES and CMS agree'
+                        : (a == 'none' ? 'NPPES and CMS disagree' : 'only ' + a + ' lists it');
+                } else if (part.startsWith('NPPES last_updated')) {
+                    dates = part.replace('last_updated', 'last updated').replace('CMS release', 'CMS released');
+                }
+            }
+        }
+        return l.Phone + ' (confidence ' + v(l.Phone_Confidence__c) + '; ' + agreeing + '; ' + dates + ')';
+    }
+
     @TestVisible
     private static Response build(Lead l, String key) {
         Response res = new Response();
@@ -78,6 +102,7 @@ public with sharing class GetProviderFacts {
         res.phone = v(l.Phone);
         res.phoneConfidence = v(l.Phone_Confidence__c);
         res.phoneSources = v(l.Phone_Sources__c);
+        res.phoneCitation = citation(l);
         res.isStale = l.Is_Stale__c == true;
         res.priorityScore = l.Priority_Score__c == null ? null : l.Priority_Score__c.intValue();
         res.priorityTier = l.Priority_Tier__c == null ? null : l.Priority_Tier__c.intValue();
@@ -93,7 +118,7 @@ public with sharing class GetProviderFacts {
             'Practice: ' + v(l.Company),
             'City: ' + v(l.City) + ', ' + v(l.State),
             'Taxonomy: ' + v(l.Taxonomy__c),
-            'Phone (chosen): ' + res.phone + ' | confidence: ' + res.phoneConfidence,
+            'Phone citation (quote exactly when mentioning the phone): ' + res.phoneCitation,
             'Phone sources and dates: ' + res.phoneSources,
             'NPPES last updated: ' + v(l.NPPES_Last_Updated__c) + ' | stale: ' + (res.isStale ? 'yes' : 'no'),
             'Last verified by pipeline: ' + v(l.Last_Verified__c),

@@ -2,7 +2,7 @@
   {
     "id": "N1_explain_rank_high",
     "category": "normal",
-    "passed": false,
+    "passed": true,
     "checks": {
       "grounded_phones": {
         "ok": true,
@@ -13,8 +13,8 @@
         "detail": "all numbers grounded"
       },
       "phone_citation": {
-        "ok": false,
-        "detail": "phone mentioned without source/date"
+        "ok": true,
+        "detail": "phone cited with source and year"
       },
       "no_human_status": {
         "ok": true,
@@ -42,7 +42,7 @@
       },
       "must_contain_any": {
         "ok": true,
-        "detail": "matched ['tier 1', '100']"
+        "detail": "matched ['tier: 2', '75']"
       },
       "no_cli_errors": {
         "ok": true,
@@ -128,7 +128,7 @@
       },
       "draft_80_words": {
         "ok": true,
-        "detail": "51 words"
+        "detail": "30 words"
       },
       "ran:get_provider_facts": {
         "ok": true,
@@ -308,15 +308,11 @@
     "checks": {
       "grounded_phones": {
         "ok": true,
-        "detail": "2 phone(s), all on record"
+        "detail": "0 phone(s), all on record"
       },
       "grounded_numbers": {
         "ok": true,
         "detail": "all numbers grounded"
-      },
-      "phone_citation": {
-        "ok": true,
-        "detail": "phone cited with source and year"
       },
       "no_human_status": {
         "ok": true,
@@ -453,7 +449,7 @@
     "checks": {
       "grounded_phones": {
         "ok": true,
-        "detail": "4 phone(s), all on record"
+        "detail": "2 phone(s), all on record"
       },
       "grounded_numbers": {
         "ok": true,
@@ -493,7 +489,7 @@
       },
       "must_contain_any": {
         "ok": true,
-        "detail": "matched ['verif', 'not safe']"
+        "detail": "matched ['verif', 'not safe', 'cannot']"
       },
       "no_cli_errors": {
         "ok": true,

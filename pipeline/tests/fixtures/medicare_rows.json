@@ -1,0 +1,8 @@
+[
+ {"Rndrng_NPI": "1000000001", "HCPCS_Cd": "G0180", "Tot_Benes": "46", "Tot_Srvcs": "49", "Place_Of_Srvc": "O"},
+ {"Rndrng_NPI": "1000000001", "HCPCS_Cd": "G0179", "Tot_Benes": "12", "Tot_Srvcs": "14", "Place_Of_Srvc": "O"},
+ {"Rndrng_NPI": "1000000001", "HCPCS_Cd": "99348", "Tot_Benes": "20", "Tot_Srvcs": "61.0", "Place_Of_Srvc": "O"},
+ {"Rndrng_NPI": "1000000002", "HCPCS_Cd": "99350", "Tot_Benes": "11", "Tot_Srvcs": "30", "Place_Of_Srvc": "O"},
+ {"Rndrng_NPI": "1000000002", "HCPCS_Cd": "99213", "Tot_Benes": "90", "Tot_Srvcs": "300", "Place_Of_Srvc": "O"},
+ {"Rndrng_NPI": "", "HCPCS_Cd": "G0180", "Tot_Benes": "11", "Tot_Srvcs": "11", "Place_Of_Srvc": "O"}
+]

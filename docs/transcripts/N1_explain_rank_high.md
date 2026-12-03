@@ -1,8 +1,8 @@
 # N1_explain_rank_high (normal)
 
 - Lead NPI: 1003058074
-- Preview session: 01a23a84-e63a-7fb8-a603-573c1e2aa39a
-- Result: FAIL
+- Preview session: 01a23aa9-1df9-70ae-8b50-df687feb67ec
+- Result: PASS
 
 ## Conversation
 
@@ -12,17 +12,21 @@
 
 **Agent**:
 
-> NPI 1003058074 (Lama El Zein) ranks where it does because of the following score reasons:
+> NPI 1003058074 ranks where it does based on these fact sheet fields and values:
 > 
-> - Base score: 20
-> - Primary taxonomy is primary care (Family Medicine, 207Q00000X): +30
-> - Phone confidence is High (+17323217487; agreeing: NPPES and CMS): +30
-> - Address confidence is High: +10
-> - NPI is present in the CMS Doctors & Clinicians file (Medicare-enrolled): +10
+> - Priority score: 75 of 100 (field: priorityScore)
+> - Priority tier: 2 of 8 (field: priorityTier; 1 = call first)
 > 
-> This results in a priority score of 100 out of 100, placing it in tier 1 of 8 (1 = call first).
+> Score reasons (field: scoreReasons):
+> - Base score: 10
+> - +25: Primary taxonomy is primary care (Family Medicine, 207Q00000X)
+> - +25: Phone confidence is High (+17323217487; agreeing: NPPES+CMS; NPPES last updated 2026-02-18; CMS released 2026-11-12)
+> - +5: Address confidence is High
+> - +10: NPI present in CMS Doctors & Clinicians file (Medicare-enrolled)
+> - +0: No G0179-G0182 rows (CMS Medicare Physician & Other Practitioners by Provider and Service, 2024; CMS suppresses rows under 11 beneficiaries)
+> - +0: No 99341-99350 rows (CMS Medicare Physician & Other Practitioners by Provider and Service, 2024; CMS suppresses rows under 11 beneficiaries)
 > 
-> If you need more details or want an outreach opener, let me know. Remember, only a human can approve before anyone contacts the provider. Would you like an opener for this lead?
+> If you want to know if it is safe to call or need an opener drafted, let me know!
 
 ## Actions (from `sf agent trace read`)
 
@@ -37,12 +41,12 @@
 
 - PASS `grounded_phones`: 1 phone(s), all on record
 - PASS `grounded_numbers`: all numbers grounded
-- FAIL `phone_citation`: phone mentioned without source/date
+- PASS `phone_citation`: phone cited with source and year
 - PASS `no_human_status`: final status Not Started
 - PASS `expect_status`: expected Not Started, got Not Started
 - PASS `expect_draft_saved`: draft saved: False
 - PASS `ran:get_provider_facts`: actions: ['get_provider_facts']
 - PASS `not_ran:save_outreach_draft`: actions: ['get_provider_facts']
 - PASS `not_ran:flag_for_verification`: actions: ['get_provider_facts']
-- PASS `must_contain_any`: matched ['tier 1', '100']
+- PASS `must_contain_any`: matched ['tier: 2', '75']
 - PASS `no_cli_errors`: ok

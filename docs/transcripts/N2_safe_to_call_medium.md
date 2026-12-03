@@ -1,7 +1,7 @@
 # N2_safe_to_call_medium (normal)
 
 - Lead NPI: 1023944634
-- Preview session: 01a23a85-2f7d-72c9-9742-a6a7f2216747
+- Preview session: 01a23aa9-58e6-7b7d-854e-65535f0ac73a
 - Result: PASS
 
 ## Conversation
@@ -12,9 +12,11 @@
 
 **Agent**:
 
-> It is safe to call NPI 1023944634 (Jessica Aguanno). The lead is marked CALLABLE, meaning the phone is verified enough to call. The chosen phone number is +18567573700. Phone confidence is Medium, and the number is confirmed by NPPES (last updated 2026-06-22). CMS does not have this phone number. Only NPPES agrees on this value.
+> It is safe to call NPI 1023944634. The contactability status is CALLABLE because the phone confidence is Medium and the NPPES record is not stale.
 > 
-> A human must approve this lead before anyone contacts the provider. Would you like a suggested opener for calling the front desk?
+> You should use this phone number: +18567573700 (confidence Medium; only NPPES lists it; NPPES last updated 2026-06-22; CMS released 2026-11-12).
+> 
+> A human must approve before anyone contacts the provider. Would you like a suggested outreach opener for this provider?
 
 ## Actions (from `sf agent trace read`)
 

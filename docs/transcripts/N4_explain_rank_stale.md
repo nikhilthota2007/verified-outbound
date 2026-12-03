@@ -1,7 +1,7 @@
 # N4_explain_rank_stale (normal)
 
 - Lead NPI: 1003201849
-- Preview session: 01a23a85-ca25-74d5-8102-43982de6deba
+- Preview session: 01a23aa9-c6a3-74db-b8dd-ffe81bb00a26
 - Result: PASS
 
 ## Conversation
@@ -12,18 +12,20 @@
 
 **Agent**:
 
-> NPI 1003201849 (Andrew Chiromeras, CAPITAL HEALTH MEDICAL GROUP) is ranked in tier 4 of 8, with a priority score of 55 out of 100. Here is how the score was calculated, based only on the fact sheet fields:
+> NPI 1003201849 (Andrew Chiromeras) is ranked with a priority score of 35 out of 100 and placed in tier 6 of 8 (1 = highest priority). Here are the specific reasons from the fact sheet, with each field and value:
 > 
-> - base: 20 (base score)
-> - +30: primary taxonomy is primary care (Family Medicine, 207Q00000X)
-> - +15: phone confidence Medium (+16095876661; agreeing: NPPES and CMS)
-> - +5: address confidence Medium
-> - +10: NPI present in CMS Doctors & Clinicians file (Medicare-enrolled)
-> - -25: NPPES record is stale (last updated 2021-04-26, more than 30 months ago)
+> - base score: 10
+> - primary taxonomy is primary care (Family Medicine, 207Q00000X): +25
+> - phone confidence Medium (+16095876661; agreeing: NPPES+CMS; NPPES last updated 2021-04-26; CMS release 2026-11-12): +12
+> - address confidence Medium: +3
+> - NPI present in CMS Doctors & Clinicians file (Medicare-enrolled): +10
+> - no G0179-G0182 rows (CMS Medicare Physician & Other Practitioners by Provider and Service, 2024; CMS suppresses rows under 11 beneficiaries): +0
+> - no 99341-99350 rows (CMS Medicare Physician & Other Practitioners by Provider and Service, 2024; CMS suppresses rows under 11 beneficiaries): +0
+> - NPPES record is stale (last_updated 2021-04-26, >30 months): -25
 > 
-> The lead is currently NOT safe to contact. Contactability is set to NEEDS_VERIFICATION because the NPPES record is stale (last updated 2021-04-26, more than 30 months ago).
+> It is not safe to call this provider. Contactability is NEEDS_VERIFICATION because the NPPES record is stale (last updated 2021-04-26, more than 30 months ago).
 > 
-> If you need an outreach opener drafted, let me know. Only a human can approve or contact this provider. Do you want details on anything else?
+> If you have more questions or need an outreach opener once the record is updated, let me know!
 
 ## Actions (from `sf agent trace read`)
 
