@@ -15,4 +15,4 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       # Offline tests only: pipeline normalizers/verification/scoring and the eval grader.
-      - run: python -m pytest pipeline/tests evals/tests -q
+      - run: python -m pytest pipeline/tests evals/tests mcp_server/tests -q

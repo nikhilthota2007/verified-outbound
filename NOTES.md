@@ -27,3 +27,10 @@
 - 99343 has 0 NJ rows in 2024 (code deleted from CPT for 2023+). CMS suppresses rows under 11 beneficiaries, so missing = "0 or suppressed"; score reasons say so.
 - Only 10/500 providers have G0179–G0182 rows and 12/500 have 99341–99350 rows: sparse but real.
 - Rebalanced weights so the max is exactly 100 (otherwise 125 clamped to 100 and the new signal couldn't separate top leads). Switched tiers to equal 12.5-point bands; the old bands left 280/500 in tier 8 under the new weights.
+
+## ROADMAP 4 — MCP server (2026-12-03)
+- `pip install mcp` gave **mcp 2.3.0**, where `FastMCP` was renamed `MCPServer` (`from mcp.server.mcpserver import MCPServer`); v1 tutorials no longer import. Server written against 2.x.
+- Tools: `verify_provider` (live NPPES + CMS D&C + Medicare 2024 for one NPI), `search_providers`, `explain_score` (read latest `data/out/leads.csv`). All annotated read-only. Verified over stdio with the SDK's own client (`python -m mcp_server.smoke`) and over streamable HTTP on localhost.
+- Connected to Claude Code via project `.mcp.json`; `claude mcp get verified-outbound` shows it as "Pending approval", which the repo owner must approve interactively.
+- Agentforce: `sf agent mcp create` (preview) registers an external MCP server in the org's API Catalog by `--server-url`, with NO_AUTH or OAUTH. `sf agent mcp list` in scout-org shows only PLATFORM servers (sobject-reads, sobject-deletes, headless-360, agentforce-grid, salesforce-api-context, analytics.crma-beta). Registering ours is **supported but blocked on hosting**: it needs a public HTTPS URL (and should not be NO_AUTH, since `verify_provider` makes outbound calls). Not done: no public deployment was made.
+- Custom Salesforce Hosted MCP server exposing the Apex actions: not attempted; the CLI has no command to create one (only `agent mcp` catalog registration of external servers), so it would be a Setup UI task.
