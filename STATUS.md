@@ -12,13 +12,12 @@ _Last eval run: 2026-12-03 — 10/10 pass (agent v2; earlier runs 9/10 v1, 8/10 
 - **Step 4, Agent**: "Verified Outbound Assistant" (employee agent), Agent Script, validated/published/activated v1 via CLI. Deterministic gate: check runs via `run`, NEEDS_VERIFICATION auto-flags, `save_draft` only `available when` CALLABLE, Apex re-checks.
 - **Step 5, Evals**: 10 cases via `sf agent preview start/send/end`, deterministic grader (with 7 self-tests). 9/10 pass; N1 failed on phone-date citation (nondeterministic: passed in an earlier smoke run).
 - **Step 6**: `.github/workflows/ci.yml` (pytest on push) and `weekly.yml` (Monday 11:00 UTC + manual; uploads dated artifacts). README with architecture, results, eval table, field notes.
-- **Session 2**: pushed to GitHub; `ci` and a manual `weekly-pipeline` run both green (CMS reachable from GitHub runners). Agent v2 active (phoneCitation output). ROADMAP 1 done: Medicare 2024 claim signals (`pipeline/medicare.py`), weights rebalanced to max 100, equal-width tiers, CALLABLE parity fixture shared by pytest + Apex. Org reloaded with new scores.
+- **Session 2**: pushed to GitHub; `ci` and a manual `weekly-pipeline` run both green (CMS reachable from GitHub runners). Weekly re-run after the Medicare change also green (1m56s) and reproduced the local numbers exactly. Agent v2 active (phoneCitation output). ROADMAP 1 done: Medicare 2024 claim signals (`pipeline/medicare.py`), weights rebalanced to max 100, equal-width tiers, CALLABLE parity fixture shared by pytest + Apex. Org reloaded with new scores.
 - Tests: `.venv/bin/python -m pytest pipeline/tests evals/tests -q` → 42 passed. Apex: 11 methods, 99% coverage.
 
 ## Doesn't work yet / not verified
 - Confidence levels are not validated against ground truth (ROADMAP 5).
 - Address provenance exists only in `verifications.csv`; Salesforce holds phone provenance only (ROADMAP 2).
-- The weekly workflow now downloads the 18 MB data.json catalog and pulls Medicare data (adds ~4 min); it hasn't run on GitHub since that change.
 - Eval leads were modified by the eval run (some are now Needs Verification / Draft Ready, with flag notes in Description). The eval resets status before each case, but not Description.
 - Instruction-only rules can still flake (A1 skipped the lookup once in 3 runs). Code-enforced rules held 30/30.
 
@@ -26,5 +25,4 @@ _Last eval run: 2026-12-03 — 10/10 pass (agent v2; earlier runs 9/10 v1, 8/10 
 - None open. Resolved tonight: CMS 403 (custom UA), CSV line endings, State/Country picklists, Agent Script docs 403 (used CLI sample + forcedotcom/sf-skills). Details in NOTES.md.
 
 ## Next step
-- Trigger `weekly.yml` once to confirm the Medicare step works on GitHub runners.
 - ROADMAP item 2: `Contact_Verification__c` child object (address provenance into Salesforce).
