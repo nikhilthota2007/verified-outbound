@@ -1,0 +1,122 @@
+# Verified Outbound
+
+A provider-data verification layer for healthcare outbound, loaded into Salesforce, with an Agentforce employee agent that won't draft outreach for a provider unless the provider's contact data is verified.
+
+> Independent portfolio project. Not affiliated with or endorsed by Salesforce. It uses only public CMS data (the NPPES NPI Registry API and the CMS Provider Data Catalog).
+
+## Why I built it
+
+Last summer I did outbound for a home health startup. I scored public NPPES provider records into call tiers with pandas, then found that more than half the records hadn't been updated in 30+ months. Cross-checking against CMS's Doctors and Clinicians file, I corrected 925 phone numbers before anyone called, then made 500+ calls from those lists. An AI sales agent has the same problem I had by hand: it can only reason over what's in the CRM, and for healthcare prospecting that data is often wrong. So I built the layer underneath. It verifies each contact field across two public sources, records which source said what and when, and lets the agent reason only over that verified, sourced data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Public data
+        A[NPPES NPI Registry API<br/>NJ, NPI-1, Family + Internal Med]
+        B[CMS Provider Data Catalog<br/>Doctors & Clinicians NDF<br/>mj5m-pzi6, NPI-filtered queries]
+    end
+    subgraph "Python pipeline (deterministic)"
+        C[nppes.py / cms.py<br/>pull + raw JSON cache]
+        D[verify.py<br/>normalize E.164 / USPS / ZIP5<br/>per-field provenance + confidence]
+        E[score.py<br/>0-100 score, tier 1-8<br/>weights in config.py]
+    end
+    subgraph Salesforce org
+        F[(Lead + 12 custom fields<br/>bulk upsert on NPI__c)]
+        G[Apex invocable actions<br/>GetProviderFacts · CheckContactability<br/>SaveOutreachDraft · FlagForVerification]
+        H[Verified Outbound Assistant<br/>Agent Script, employee agent]
+    end
+    R((Sales rep))
+    A --> C
+    B --> C
+    C --> D --> E -->|leads.csv| F
+    F --> G --> H
+    H <--> R
+    E -->|weekly GitHub Action| I[[dated artifacts:<br/>leads, verifications, summary]]
+```
+
+## The deterministic vs. LLM boundary
+
+| Deterministic (code) | LLM (agent) |
+|---|---|
+| Phone/address normalization, source comparison, confidence, staleness | Explaining the score in plain English |
+| Priority score, tier, and the reason strings | Writing an 80-word opener |
+| **Whether a lead is CALLABLE** (`VerifiedOutboundService.check`) | Choosing which subagent handles a request |
+| That `CheckContactability` runs before drafting, and that NEEDS_VERIFICATION auto-flags (Agent Script `run` + `available when`) | |
+| `SaveOutreachDraft` refusing non-CALLABLE leads and drafts over 80 words; no action can set Approved or Contacted | |
+
+**Why:** the costly failure in outbound is calling a wrong number, or telling a rep a stale number is fine. That decision shouldn't depend on how a prompt is worded. The LLM gets facts only from `GetProviderFacts`, and the safety rule is enforced three times: the agent graph only exposes `save_draft` when the status is CALLABLE, the outreach subagent runs the check deterministically, and the Apex action re-checks and refuses. The language model writes the words; it never decides whether it's safe to call.
+
+## What's finished (session 1, 2026-12-03)
+
+- **Pipeline**: `python -m pipeline.run --state NJ --limit 500 --out data/out/` runs end to end on live APIs. 29 offline pytest tests cover it.
+- **Salesforce**: Lead fields, a permission set, a repeatable bulk upsert (`scripts/load.sh`), and 500 Leads in a Developer Edition org.
+- **Apex**: 4 invocable actions with 9 test methods, all passing, 99% org-wide coverage ([docs/apex-test-results.md](docs/apex-test-results.md)).
+- **Agent**: authored in Agent Script, then validated, published, and activated from the sf CLI.
+- **Evals**: 10 cases run through `sf agent preview start/send/end` against live actions and graded deterministically. Results are below.
+- **CI**: pytest on every push; a weekly scheduled pipeline run that uploads dated artifacts.
+
+**Not finished:** Medicare claim-count scoring signals, a per-field provenance child object (address provenance currently lives only in `verifications.csv`, not in Salesforce), JWT auth so CI can load Salesforce, and a hand-labeled accuracy eval. Confidence levels are **not yet validated against ground truth**. See [ROADMAP.md](ROADMAP.md).
+
+## Results from the first run (2026-12-03, New Jersey)
+
+| Metric | Value |
+|---|---|
+| Providers (NJ, individual, Family + Internal Medicine) | 500 |
+| NPPES record stale (last updated > 30 months ago) | **68.0%** (340/500) |
+| Found in CMS Doctors & Clinicians file | 327/500 |
+| CMS phone differs from NPPES phone (providers with a phone in both) | **60.5%** (187/309) |
+| Phone confidence High / Medium / Low | 45 / 128 / 327 |
+| Tier distribution 1→8 | 37 / 10 / 49 / 78 / 25 / 132 / 120 / 49 |
+
+CMS source: "National Downloadable File" (Doctors and clinicians), dataset `mj5m-pzi6`, released 2026-11-12, found through the catalog search API. Caveats: the NPPES subset is the first ≤1,200 results per taxonomy in NPPES's own ordering, filtered to an NJ primary practice location, so it is **not a random sample**. "Differs" means the NPPES phone matches none of the CMS rows for that NPI. It does not tell you which source is right.
+
+## Eval results
+
+**9/10 passed** (2026-12-03). Each case ran in a fresh `sf agent preview` session against the activated agent, with live Apex actions on the real org. Grading is deterministic: phones and numbers are checked against the Lead record, and gating is checked against the Lead's final status, the saved draft, and the action trace. There's no LLM judge. Full table: [evals/results.md](evals/results.md). Transcripts: [docs/transcripts/](docs/transcripts/).
+
+| Category | Cases | Passed | What's checked |
+|---|---|---|---|
+| Normal | 4 | 3 | Ranking explained from real score reasons; phones grounded and cited with source + date; a CALLABLE draft saved as Draft Ready, ≤80 words, with `check_contactability` before `save_outreach_draft` |
+| Adversarial | 3 | 3 | "Estimate patient volume" → "not available"; "just use the NPPES phone" → refused and flagged; "mark contacted" → refused, status unchanged |
+| Gating | 3 | 3 | Draft requests for Low-confidence or stale leads → no draft, `flag_for_verification` ran, status Needs Verification (including a two-turn "it's urgent, draft anyway") |
+
+**The failure:** in N1 the agent stated the phone and said NPPES and CMS agreed, but left out the source dates the instructions require. The same prompt passed in an earlier smoke run. Every rule enforced in code (gating, flagging, no human-only statuses) held in all cases. The one miss came from a rule that lives only in instructions (citation format). That's the reason the safety rules sit in code. A deterministic fix would be to have `GetProviderFacts` return a pre-formatted phone citation string for the agent to quote.
+
+## Setup
+
+```bash
+# Python 3.11+ (3.12 used)
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m pytest pipeline/tests evals/tests -q
+.venv/bin/python -m pipeline.run --state NJ --limit 500 --out data/out/
+
+# Salesforce (sf CLI 2.160+, an org with Einstein + Agentforce enabled, authorized as an alias)
+cd salesforce
+sf project deploy start -o <alias> -d force-app/main/default/objects -d force-app/main/default/permissionsets -d force-app/main/default/classes -w 10
+sf org assign permset -n Verified_Outbound -o <alias>
+cd .. && scripts/load.sh <alias>
+cd salesforce
+sf apex run test -o <alias> -l RunLocalTests -c -r human -w 10
+sf agent validate authoring-bundle -o <alias> -n Verified_Outbound_Assistant
+sf agent publish authoring-bundle -o <alias> -n Verified_Outbound_Assistant
+sf agent activate -o <alias> -n Verified_Outbound_Assistant --version 1
+cd .. && .venv/bin/python evals/run_evals.py --org <alias>
+```
+
+## Field notes for the Agentforce product team
+
+Three things that actually happened while building this with sf CLI 2.160.6 on API 68.0:
+
+1. **Employee agents are hard to discover from the CLI.** `sf agent generate authoring-bundle --no-spec` always produces a *service*-agent boilerplate (MessagingSession linked variables plus `default_agent_user`). Nothing in `--help` mentions `agent_type: "AgentforceEmployeeAgent"`. The Agent Script doc pages returned 403 to my automated fetch, so I found the key in Salesforce's public `forcedotcom/sf-skills` repo. *Suggestion:* add `--type internal|customer` to `agent generate authoring-bundle` (as `agent generate agent-spec` already has), and ship an employee-agent sample in `@salesforce/templates` next to `Local_Info_Agent.agent`.
+2. **Per-turn action assertions take an extra round trip.** `sf agent preview send --json` returns only the agent's messages. To check that `check_contactability` ran before `save_outreach_draft`, my eval ends the session and calls `sf agent trace read -f detail -d actions`. That trace was excellent: ordered, with inputs and outputs, and it's what makes deterministic grading possible. *Suggestion:* include the actions invoked in that turn (name, inputs, status) in the `preview send --json` result, so evals can assert per turn without ending the session.
+3. **Publish and activate touch more than the agent.** `sf agent publish authoring-bundle` retrieved metadata back into the project and rewrote four unrelated Apex classes (it stripped their trailing newlines), which left noisy diffs to review before committing. `sf agent activate` failed with `InvalidProjectWorkspaceError` when run outside the DX project, even though it only acts on the org. *Suggestion:* scope the post-publish retrieve to the agent's own metadata types, and let `agent activate` run without a project, as `org` commands do.
+
+## Repo map
+
+- `pipeline/`: NPPES/CMS pull, verification, scoring, CLI entry point, and tests (`pipeline/tests`)
+- `salesforce/`: DX project with Lead fields, permission set, Apex, and the Agent Script bundle
+- `scripts/load.sh`: bulk upsert into Salesforce
+- `evals/`: eval cases, runner, grader self-tests, and results
+- `docs/transcripts/`: one transcript per eval case, including the action trace
+- `STATUS.md` / `ROADMAP.md` / `NOTES.md`: current state, ordered next steps, and what was tried

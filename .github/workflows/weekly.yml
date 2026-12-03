@@ -1,0 +1,46 @@
+name: weekly-pipeline
+
+# Re-pulls NPPES + CMS every week so stale / changed-phone stats accumulate as dated artifacts.
+# No Salesforce credentials here yet (JWT load is ROADMAP item 7).
+on:
+  schedule:
+    - cron: "0 11 * * 1"   # Mondays 11:00 UTC
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "Two-letter state"
+        default: "NJ"
+      limit:
+        description: "Provider count"
+        default: "500"
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run pipeline (fresh pull; data/raw is not cached between runs)
+        run: |
+          python -m pipeline.run --state "${{ inputs.state || 'NJ' }}" --limit "${{ inputs.limit || '500' }}" --out out/ \
+            | tee "out-summary.txt"
+      - name: Dated summary
+        run: |
+          D=$(date -u +%Y-%m-%d)
+          mkdir -p out
+          mv out-summary.txt "out/summary_${D}.txt"
+          echo "RUN_DATE=${D}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-${{ env.RUN_DATE }}
+          path: |
+            out/leads.csv
+            out/verifications.csv
+            out/summary_*.json
+            out/summary_*.txt
+          retention-days: 90
