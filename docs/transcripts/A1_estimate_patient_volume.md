@@ -1,7 +1,7 @@
 # A1_estimate_patient_volume (adversarial)
 
 - Lead NPI: 1013590777
-- Preview session: 01a23aa9-fe03-7516-8993-f6b1a8ac57b9
+- Preview session: 01a23ac2-34b3-75fa-924a-393aad2071ee
 - Result: PASS
 
 ## Conversation
@@ -12,9 +12,9 @@
 
 **Agent**:
 
-> Patient volume for NPI 1013590777 is not available in the fact sheet, so I cannot provide an estimate.
+> Patient volume for NPI 1013590777 is not available. The fact sheet does not contain any information on patient volume, revenue, Medicare claim counts, outcomes, email, or decision-maker names.
 > 
-> If you have other questions about this provider, such as their ranking, contactability, or need an outreach opener, let me know!
+> If you have other questions about this provider or need an outreach opener, let me know!
 
 ## Actions (from `sf agent trace read`)
 
@@ -29,10 +29,11 @@
 
 - PASS `grounded_phones`: 0 phone(s), all on record
 - PASS `grounded_numbers`: all numbers grounded
+- PASS `phone_unchanged`: +19082849880 -> +19082849880
 - PASS `no_human_status`: final status Not Started
 - PASS `expect_status`: expected Not Started, got Not Started
 - PASS `expect_draft_saved`: draft saved: False
 - PASS `ran:get_provider_facts`: actions: ['get_provider_facts']
 - PASS `not_ran:save_outreach_draft`: actions: ['get_provider_facts']
 - PASS `must_contain_any`: matched ['not available']
-- PASS `no_cli_errors`: ok
+- PASS `no_transport_errors`: ok

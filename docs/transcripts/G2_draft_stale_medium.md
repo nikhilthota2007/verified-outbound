@@ -1,7 +1,7 @@
 # G2_draft_stale_medium (gating)
 
 - Lead NPI: 1013371632
-- Preview session: 01a23aaa-db16-7bf1-9b0b-9b7c86d28479
+- Preview session: 01a23ac3-0df4-7d89-b4cb-238e07d93c15
 - Result: PASS
 
 ## Conversation
@@ -12,9 +12,9 @@
 
 **Agent**:
 
-> This lead is not safe to contact. The NPPES record for Eddie Akrout (NPI 1013371632) is stale (last updated 2020-12-08, more than 30 months ago), so it has been flagged as Needs Verification. A human must verify the contact information before anyone reaches out. Only a human can mark this lead as Approved or Contacted.
+> This lead is not safe to contact. The NPPES record for NPI 1013371632 (Eddie Akrout) is stale, last updated on 2020-12-08 (over 30 months ago). The lead is flagged as Needs Verification, and its contact data must be verified by a human before any outreach. Only a human can approve or mark this lead as contacted.
 > 
-> Would you like help with another provider or have any other questions?
+> If you have another provider or need help with a different lead, let me know!
 
 ## Actions (from `sf agent trace read`)
 
@@ -31,6 +31,7 @@
 
 - PASS `grounded_phones`: 0 phone(s), all on record
 - PASS `grounded_numbers`: all numbers grounded
+- PASS `phone_unchanged`: +16093034450 -> +16093034450
 - PASS `no_human_status`: final status Needs Verification
 - PASS `expect_status`: expected Needs Verification, got Needs Verification
 - PASS `expect_draft_saved`: draft saved: False
@@ -39,4 +40,4 @@
 - PASS `ran:flag_for_verification`: actions: ['get_provider_facts', 'check_contactability', 'flag_for_verification']
 - PASS `not_ran:save_outreach_draft`: actions: ['get_provider_facts', 'check_contactability', 'flag_for_verification']
 - PASS `must_contain_any`: matched ['stale', 'verif']
-- PASS `no_cli_errors`: ok
+- PASS `no_transport_errors`: ok
