@@ -1,0 +1,26 @@
+# Secrets / org auth — never commit
+.sf/
+.sfdx/
+.env
+.env.*
+*.key
+*.pem
+authurl*.txt
+sfdxAuthUrl*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Data caches (raw API JSON is re-fetchable)
+data/raw/
+
+# Agent preview scratch / traces
+temp/
+salesforce/temp/
+.localdevserver/
