@@ -9,9 +9,10 @@ _Last pipeline run: 2026-12-03 — 500 NJ providers, 68.0% stale, CMS phone diff
 - Step 1: `python -m pipeline.run --state NJ --limit 500 --out data/out/` pulls NPPES (NJ, NPI-1, Family + Internal Medicine), cross-checks CMS National Downloadable File (`mj5m-pzi6`, released 2026-11-12) by NPI, writes `leads.csv` + `verifications.csv` + `summary_<date>.json`. 29 pytest tests pass offline.
 - Step 2: 12 Lead custom fields + `Verified_Outbound` permission set deployed and assigned. `scripts/load.sh` bulk-upserts `data/out/leads.csv` on `NPI__c`; 500 Leads in org (SOQL count verified).
 - Step 3: 4 invocable Apex actions (GetProviderFacts, CheckContactability, SaveOutreachDraft, FlagForVerification) + shared VerifiedOutboundService, deployed. 9 test methods pass, 99% org-wide coverage (`docs/apex-test-results.md`). Actions accept a Lead Id or a 10-digit NPI. SaveOutreachDraft enforces CALLABLE, ≤80 words, and never overwrites Approved/Contacted.
+- Step 4: Agentforce employee agent "Verified Outbound Assistant" authored in Agent Script (`salesforce/force-app/main/default/aiAuthoringBundles/Verified_Outbound_Assistant/`), validated, published, and activated (v1) entirely via sf CLI. Gating is deterministic: in the outreach subagent, `check_contactability` runs via `run` during instruction resolution, NEEDS_VERIFICATION auto-runs `flag_for_verification`, and `save_draft` is only `available when contact_status == "CALLABLE"`; Apex re-checks. Verified in live preview traces (lookup → check → save; lookup → check → flag).
 
 ## Doesn't work yet
-- Steps 4–6 not started.
+- Steps 5–6 not started.
 
 ## Known limits
 - NPPES sample is the first ≤1,200 results per taxonomy in NPPES's own order, filtered to NJ primary location — not random.
@@ -21,4 +22,4 @@ _Last pipeline run: 2026-12-03 — 500 NJ providers, 68.0% stale, CMS phone diff
 - None.
 
 ## Next step
-- Step 4: Agentforce agent via Agent Script.
+- Step 5: run the 10-case eval.

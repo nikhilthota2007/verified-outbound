@@ -33,6 +33,10 @@ public with sharing class GetProviderFacts {
         public String scoreReasons;
         @InvocableVariable(label='Outreach Status' description='Current outreach status.')
         public String outreachStatus;
+        @InvocableVariable(label='Contact Status' description='CALLABLE or NEEDS_VERIFICATION, from the same rule as Check Contactability.')
+        public String contactStatus;
+        @InvocableVariable(label='Contact Reason' description='Plain-English reason for the contact status.')
+        public String contactReason;
     }
 
     @InvocableMethod(label='Get Provider Facts' description='Returns the verified fact sheet for a provider Lead: name, practice, city, taxonomy, chosen phone with confidence, sources and dates, stale flag, priority score, tier, and score reasons. Call this before saying anything specific about a provider.')
@@ -62,6 +66,9 @@ public with sharing class GetProviderFacts {
         Response res = new Response();
         if (l == null) {
             res.found = false;
+            res.leadId = '';
+            res.contactStatus = VerifiedOutboundService.NEEDS_VERIFICATION;
+            res.contactReason = 'Lead not found.';
             res.factSheet = 'No provider Lead found for "' + v(key) + '". Ask the rep for a valid Lead Id or 10-digit NPI. Do not guess any provider details.';
             return res;
         }
@@ -78,6 +85,8 @@ public with sharing class GetProviderFacts {
         res.outreachStatus = v(l.Outreach_Status__c);
 
         VerifiedOutboundService.Contactability c = VerifiedOutboundService.check(l);
+        res.contactStatus = c.status;
+        res.contactReason = c.reason;
         List<String> lines = new List<String>{
             'Provider: ' + res.providerName,
             'Lead Id: ' + l.Id,

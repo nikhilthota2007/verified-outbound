@@ -56,7 +56,9 @@ private class VerifiedOutboundTest {
         System.assertEquals(2, res[0].priorityTier);
         System.assert(res[0].factSheet.contains('Contactability: CALLABLE'), res[0].factSheet);
         System.assert(res[0].factSheet.contains('Practice: Test Practice'));
+        System.assertEquals('CALLABLE', res[0].contactStatus);
         System.assertEquals(true, res[1].isStale);
+        System.assertEquals('NEEDS_VERIFICATION', res[1].contactStatus);
         System.assert(res[1].factSheet.contains('NEEDS_VERIFICATION'));
         System.assertEquals(true, res[2].found, '15-char Id should resolve');
     }
@@ -77,6 +79,7 @@ private class VerifiedOutboundTest {
             new List<GetProviderFacts.Request>{ a, b, c, d, e, null });
         for (GetProviderFacts.Response r : res) {
             System.assertEquals(false, r.found);
+            System.assertEquals('NEEDS_VERIFICATION', r.contactStatus);
             System.assert(r.factSheet.contains('No provider Lead found'));
         }
     }

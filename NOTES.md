@@ -12,3 +12,9 @@
 - data.cms.gov CDN returns 403 for custom User-Agents (e.g. `verified-outbound/0.1`) on *every* endpoint, but 200 for `curl/*` and `python-requests/*` defaults. The earlier `/query/mj5m-pzi6/0` 403s were likely the same issue, not the endpoint. CMS client uses the requests default UA; no browser spoofing.
 - Org has State and Country/Territory picklists enabled: Lead upsert with `State` fails with FIELD_INTEGRITY_EXCEPTION ("country/territory must be specified"). leads.csv uses `StateCode` + `CountryCode=US`. Python csv writes CRLF by default; `sf data upsert bulk --line-ending LF` rejects it, so writer uses `lineterminator="
 "`.
+
+## Step 4 — Agent Script
+- developer.salesforce.com Agent Script doc pages returned HTTP 403 to automated fetch. Syntax came from (a) the CLI's bundled sample `@salesforce/templates/.../Local_Info_Agent.agent`, (b) `sf agent generate authoring-bundle --no-spec` boilerplate, and (c) Salesforce's public `forcedotcom/sf-skills` repo patterns (lifecycle-events, open-gate-routing, action-callbacks, actions-reference, employee agent example). Every construct was then checked by `sf agent validate authoring-bundle` (0 errors).
+- `--no-spec` boilerplate is a *service* agent (MessagingSession linked variables, `default_agent_user`). Employee agent needs `agent_type: "AgentforceEmployeeAgent"` and no `default_agent_user`; nothing in `sf agent generate authoring-bundle --help` says so.
+- `sf agent publish authoring-bundle` retrieves metadata back into the project and rewrote unrelated Apex files (stripped trailing newlines).
+- `sf agent activate` must run from inside the DX project dir (`salesforce/`), otherwise InvalidProjectWorkspaceError, even though it only needs the org.
