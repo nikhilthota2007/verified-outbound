@@ -16,7 +16,7 @@ from pipeline.score import score_provider
 from pipeline.verify import normalize_address, verify_provider
 
 LEAD_COLUMNS = [
-    "NPI__c", "FirstName", "LastName", "Company", "Phone", "Street", "City", "State", "PostalCode",
+    "NPI__c", "FirstName", "LastName", "Company", "Phone", "Street", "City", "StateCode", "PostalCode", "CountryCode",
     "Taxonomy__c", "NPPES_Last_Updated__c", "Is_Stale__c", "Priority_Score__c", "Priority_Tier__c",
     "Score_Reasons__c", "Phone_Confidence__c", "Phone_Sources__c", "Last_Verified__c", "LeadSource",
 ]
@@ -64,8 +64,9 @@ def build(providers: list[dict], cms_by_npi: dict[str, list[dict]], cms_release:
             "Phone": ph["chosen_value"],
             "Street": addr["street"],
             "City": addr["city"].title(),
-            "State": addr["state"],
+            "StateCode": addr["state"],          # org has State/Country picklists enabled
             "PostalCode": addr["zip"],
+            "CountryCode": "US",
             "Taxonomy__c": f"{p['taxonomy_desc']} ({p['taxonomy_code']})",
             "NPPES_Last_Updated__c": p["nppes_last_updated"],
             "Is_Stale__c": "true" if v["is_stale"] else "false",
@@ -105,7 +106,7 @@ def summarize(stats: list[dict], meta: dict, state: str, as_of: date) -> dict:
 
 def write_csv(path: Path, rows: list[dict], cols: list[str]) -> None:
     with path.open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=cols)
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 

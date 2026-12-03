@@ -7,9 +7,10 @@ _Last pipeline run: 2026-12-03 — 500 NJ providers, 68.0% stale, CMS phone diff
 - Step 0: environment verified. sf CLI 2.160.6 (agent commands incl. Agent Script authoring-bundle + programmatic preview are built in), org `scout-org` connected (API 68.0). Python 3.12.16 venv in `.venv/` (system python3 is 3.9.6, so python@3.12 was installed via Homebrew). DX project in `salesforce/`.
 
 - Step 1: `python -m pipeline.run --state NJ --limit 500 --out data/out/` pulls NPPES (NJ, NPI-1, Family + Internal Medicine), cross-checks CMS National Downloadable File (`mj5m-pzi6`, released 2026-11-12) by NPI, writes `leads.csv` + `verifications.csv` + `summary_<date>.json`. 29 pytest tests pass offline.
+- Step 2: 12 Lead custom fields + `Verified_Outbound` permission set deployed and assigned. `scripts/load.sh` bulk-upserts `data/out/leads.csv` on `NPI__c`; 500 Leads in org (SOQL count verified).
 
 ## Doesn't work yet
-- Steps 2–6 not started.
+- Steps 3–6 not started.
 
 ## Known limits
 - NPPES sample is the first ≤1,200 results per taxonomy in NPPES's own order, filtered to NJ primary location — not random.
@@ -19,4 +20,4 @@ _Last pipeline run: 2026-12-03 — 500 NJ providers, 68.0% stale, CMS phone diff
 - None.
 
 ## Next step
-- Step 2: Salesforce Lead fields, permission set, bulk upsert.
+- Step 3: Apex invocable actions + tests.
