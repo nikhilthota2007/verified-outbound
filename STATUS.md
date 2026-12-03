@@ -8,9 +8,10 @@ _Last pipeline run: 2026-12-03 — 500 NJ providers, 68.0% stale, CMS phone diff
 
 - Step 1: `python -m pipeline.run --state NJ --limit 500 --out data/out/` pulls NPPES (NJ, NPI-1, Family + Internal Medicine), cross-checks CMS National Downloadable File (`mj5m-pzi6`, released 2026-11-12) by NPI, writes `leads.csv` + `verifications.csv` + `summary_<date>.json`. 29 pytest tests pass offline.
 - Step 2: 12 Lead custom fields + `Verified_Outbound` permission set deployed and assigned. `scripts/load.sh` bulk-upserts `data/out/leads.csv` on `NPI__c`; 500 Leads in org (SOQL count verified).
+- Step 3: 4 invocable Apex actions (GetProviderFacts, CheckContactability, SaveOutreachDraft, FlagForVerification) + shared VerifiedOutboundService, deployed. 9 test methods pass, 99% org-wide coverage (`docs/apex-test-results.md`). Actions accept a Lead Id or a 10-digit NPI. SaveOutreachDraft enforces CALLABLE, ≤80 words, and never overwrites Approved/Contacted.
 
 ## Doesn't work yet
-- Steps 3–6 not started.
+- Steps 4–6 not started.
 
 ## Known limits
 - NPPES sample is the first ≤1,200 results per taxonomy in NPPES's own order, filtered to NJ primary location — not random.
@@ -20,4 +21,4 @@ _Last pipeline run: 2026-12-03 — 500 NJ providers, 68.0% stale, CMS phone diff
 - None.
 
 ## Next step
-- Step 3: Apex invocable actions + tests.
+- Step 4: Agentforce agent via Agent Script.
